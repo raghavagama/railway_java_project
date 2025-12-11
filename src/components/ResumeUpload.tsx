@@ -45,17 +45,35 @@ export const ResumeUpload: React.FC<ResumeUploadProps> = ({
         formData.append("files", file);
       });
 
-      console.log("Uploading to:", `${API_URL}/analyze-bulk`);
-      console.log("Files being uploaded:", Array.from(files).map(f => f.name));
-      console.log("FormData entries:", Array.from(formData.entries()));
+      console.log("🔍 Debug Info:");
+      console.log("  API_URL from config:", API_URL);
+      console.log("  Full endpoint:", `${API_URL}/analyze-bulk`);
+      console.log("  Files being uploaded:", Array.from(files).map(f => f.name));
+      
+      // Check if API_URL is set correctly
+      if (!API_URL || API_URL === 'http://localhost:8000') {
+        console.error("❌ API_URL is not set correctly!");
+        console.error("   Current value:", API_URL);
+        console.error("   Expected: Your Railway URL");
+        console.error("   Fix: Set VITE_API_URL in Vercel environment variables");
+        onError("API URL not configured. Please check environment variables.");
+        onLoading(false);
+        return;
+      }
+      
+      // Ensure no double slashes in URL
+      const endpoint = '/analyze-bulk';
+      const fullUrl = `${API_URL}${endpoint}`;
+      console.log("  Making request to:", fullUrl);
 
       const response = await axios.post<ResumeResult[]>(
-        `${API_URL}/analyze-bulk`,
+        fullUrl,
         formData,
         {
           headers: {
             "Content-Type": "multipart/form-data",
           },
+          timeout: 60000, // 60 second timeout
         }
       );
 

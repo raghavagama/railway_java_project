@@ -42,19 +42,15 @@ if FRONTEND_URL:
     print(f"✅ Frontend URL configured: {FRONTEND_URL}", file=sys.stdout, flush=True)
     logger.info(f"Frontend URL configured: {FRONTEND_URL}")
 
-# Allow common deployment platforms
-origins.extend([
-    "https://*.vercel.app",
-    "https://*.railway.app",
-    "https://*.render.com",
-])
-
+# Note: FastAPI CORS doesn't support wildcards in allow_origins
+# Use allow_origin_regex for pattern matching instead
 print(f"✅ CORS origins configured: {origins}", file=sys.stdout, flush=True)
 logger.info(f"CORS origins: {origins}")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    allow_origin_regex=r"https://.*\.vercel\.app|https://.*-.*-.*\.vercel\.app",  # Allow all Vercel subdomains (including preview deployments)
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
