@@ -19,6 +19,11 @@ export const ResumeUpload: React.FC<ResumeUploadProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       setFiles(e.target.files);
+      console.log("Files selected:", Array.from(e.target.files).map(f => ({
+        name: f.name,
+        size: f.size,
+        type: f.type
+      })));
     }
   };
 
@@ -40,6 +45,10 @@ export const ResumeUpload: React.FC<ResumeUploadProps> = ({
         formData.append("files", file);
       });
 
+      console.log("Uploading to:", `${API_URL}/analyze-bulk`);
+      console.log("Files being uploaded:", Array.from(files).map(f => f.name));
+      console.log("FormData entries:", Array.from(formData.entries()));
+
       const response = await axios.post<ResumeResult[]>(
         `${API_URL}/analyze-bulk`,
         formData,
@@ -50,11 +59,37 @@ export const ResumeUpload: React.FC<ResumeUploadProps> = ({
         }
       );
 
+      console.log("✅ API Response received:");
+      console.log("Status:", response.status);
+      console.log("Headers:", response.headers);
+      console.log("Data:", response.data);
+      console.log("Number of results:", response.data.length);
+      
+      // Log each result in detail
+      response.data.forEach((result, index) => {
+        console.log(`\nResult ${index + 1}:`);
+        console.log("  ID:", result.id);
+        console.log("  File:", result.fileName);
+        console.log("  Score:", result.score);
+        console.log("  Breakdown:", result.breakdown);
+        console.log("  Strengths:", result.strengths);
+        console.log("  Suggestions:", result.suggestions);
+      });
+
       onResults(response.data);
     } catch (err: any) {
-      console.error(err);
+      console.error("❌ Error occurred:");
+      console.error("Error object:", err);
+      console.error("Error message:", err?.message);
+      console.error("Error response:", err?.response);
+      console.error("Error response data:", err?.response?.data);
+      console.error("Error response status:", err?.response?.status);
+      console.error("Error response headers:", err?.response?.headers);
+      
       onError(
         err?.response?.data?.message ||
+        err?.response?.data?.detail ||
+        err?.message ||
           "Something went wrong while analyzing resumes."
       );
     } finally {
