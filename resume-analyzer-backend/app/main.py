@@ -42,19 +42,17 @@ if FRONTEND_URL:
     print(f"✅ Frontend URL configured: {FRONTEND_URL}", file=sys.stdout, flush=True)
     logger.info(f"Frontend URL configured: {FRONTEND_URL}")
 
-# Note: FastAPI CORS doesn't support wildcards in allow_origins
-# Use allow_origin_regex for pattern matching instead
-print(f"✅ CORS origins configured: {origins}", file=sys.stdout, flush=True)
-logger.info(f"CORS origins: {origins}")
-
 # More permissive CORS - allow all Vercel domains
-# This regex matches:
+# This regex matches ALL Vercel domains including preview deployments:
 # - https://anything.vercel.app
 # - https://anything-anything-anything.vercel.app
 # - https://anything-anything-anything-anything.vercel.app
+# - https://anything-anything-anything-anything-anything.vercel.app
 cors_regex = r"https://.*\.vercel\.app"
 
+print(f"✅ CORS origins configured: {origins}", file=sys.stdout, flush=True)
 print(f"✅ CORS regex pattern: {cors_regex}", file=sys.stdout, flush=True)
+logger.info(f"CORS origins: {origins}")
 logger.info(f"CORS regex pattern: {cors_regex}")
 
 # Add explicit Vercel production domain if provided via env var
@@ -64,14 +62,15 @@ if VERCEL_URL:
     print(f"✅ Vercel URL added: {VERCEL_URL}", file=sys.stdout, flush=True)
     logger.info(f"Vercel URL added: {VERCEL_URL}")
 
+# Configure CORS middleware with maximum permissiveness for Vercel
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=cors_regex,  # Allow all Vercel subdomains
+    allow_origin_regex=cors_regex,  # Allow ALL Vercel subdomains (production + preview)
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"],
-    allow_headers=["*"],
-    expose_headers=["*"],
+    allow_methods=["*"],  # Allow all HTTP methods
+    allow_headers=["*"],  # Allow all headers
+    expose_headers=["*"],  # Expose all headers
 )
 
 
