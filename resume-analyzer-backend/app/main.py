@@ -63,15 +63,23 @@ if VERCEL_URL:
     logger.info(f"Vercel URL added: {VERCEL_URL}")
 
 # Configure CORS middleware with maximum permissiveness for Vercel
+# This allows ALL origins matching the regex pattern
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_origin_regex=cors_regex,  # Allow ALL Vercel subdomains (production + preview)
     allow_credentials=True,
-    allow_methods=["*"],  # Allow all HTTP methods
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"],  # Explicitly allow all methods
     allow_headers=["*"],  # Allow all headers
     expose_headers=["*"],  # Expose all headers
 )
+
+# Log CORS configuration for debugging
+print(f"🔒 CORS Middleware configured:", file=sys.stdout, flush=True)
+print(f"   - Allowed origins: {origins}", file=sys.stdout, flush=True)
+print(f"   - Regex pattern: {cors_regex}", file=sys.stdout, flush=True)
+print(f"   - Methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH", file=sys.stdout, flush=True)
+logger.info(f"CORS Middleware configured with origins: {origins}, regex: {cors_regex}")
 
 
 @app.get("/")
