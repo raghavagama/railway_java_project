@@ -47,10 +47,17 @@ if FRONTEND_URL:
 print(f"✅ CORS origins configured: {origins}", file=sys.stdout, flush=True)
 logger.info(f"CORS origins: {origins}")
 
+# More permissive CORS - allow all Vercel domains
+# This regex matches: https://anything.vercel.app and https://anything-anything-anything.vercel.app
+cors_regex = r"https://.*\.vercel\.app"
+
+print(f"✅ CORS regex pattern: {cors_regex}", file=sys.stdout, flush=True)
+logger.info(f"CORS regex pattern: {cors_regex}")
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"https://.*\.vercel\.app|https://.*-.*-.*\.vercel\.app",  # Allow all Vercel subdomains (including preview deployments)
+    allow_origin_regex=cors_regex,  # Allow all Vercel subdomains
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
