@@ -48,19 +48,30 @@ print(f"✅ CORS origins configured: {origins}", file=sys.stdout, flush=True)
 logger.info(f"CORS origins: {origins}")
 
 # More permissive CORS - allow all Vercel domains
-# This regex matches: https://anything.vercel.app and https://anything-anything-anything.vercel.app
+# This regex matches:
+# - https://anything.vercel.app
+# - https://anything-anything-anything.vercel.app
+# - https://anything-anything-anything-anything.vercel.app
 cors_regex = r"https://.*\.vercel\.app"
 
 print(f"✅ CORS regex pattern: {cors_regex}", file=sys.stdout, flush=True)
 logger.info(f"CORS regex pattern: {cors_regex}")
+
+# Add explicit Vercel production domain if provided via env var
+VERCEL_URL = os.getenv("VERCEL_URL", "")
+if VERCEL_URL:
+    origins.append(VERCEL_URL)
+    print(f"✅ Vercel URL added: {VERCEL_URL}", file=sys.stdout, flush=True)
+    logger.info(f"Vercel URL added: {VERCEL_URL}")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_origin_regex=cors_regex,  # Allow all Vercel subdomains
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD", "PATCH"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 
@@ -151,3 +162,4 @@ async def analyze_bulk(files: List[UploadFile] = File(...)):
     print(f"{'='*50}\n", file=sys.stdout, flush=True)
     logger.info(f"Returning {len(results)} result(s)")
     return results
+

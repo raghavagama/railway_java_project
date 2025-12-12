@@ -66,3 +66,4 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({ results }) => {
     </div>
   );
 };
+

@@ -18,4 +18,3 @@ class ResumeResult(BaseModel):
     strengths: List[str]
     suggestions: List[str]
 
-

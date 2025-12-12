@@ -60,7 +60,7 @@ export const ResumeUpload: React.FC<ResumeUploadProps> = ({
         onLoading(false);
         return;
       }
-      
+
       // Ensure no double slashes in URL
       const endpoint = '/analyze-bulk';
       const fullUrl = `${API_URL}${endpoint}`;
@@ -165,3 +165,4 @@ export const ResumeUpload: React.FC<ResumeUploadProps> = ({
     </form>
   );
 };
+

@@ -280,4 +280,3 @@ def analyze_resume_text(filename: str, text: str) -> ResumeResult:
         suggestions=suggestions,
     )
 
-
